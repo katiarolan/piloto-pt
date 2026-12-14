@@ -442,6 +442,7 @@ function guardarEnsayo() {
     edad: estado.socio.edad, genero: estado.socio.genero, lengua_materna: estado.socio.lengua_materna,
     titulacion: estado.socio.titulacion, curso: estado.socio.curso,
     ensayo: numReal(), item: e.item, condicion: e.condicion,
+    formulacion: e.formulacion, intervencion: e.intervencion,
     rt_lectura_ms: estado.rtLectura,
   };
   for (const sc of PREGUNTAS) { fila[sc.id] = estado.respuestas[sc.id]; fila['rt_' + sc.id + '_ms'] = estado.rts[sc.id]; }
@@ -471,6 +472,8 @@ function filaParticipante() {
   for (const r of porItem) {
     const p = 'i' + String(r.item).padStart(2, '0') + '_';
     fila[p + 'condicion'] = r.condicion;
+    fila[p + 'formulacion'] = r.formulacion;
+    fila[p + 'intervencion'] = r.intervencion;
     fila[p + 'orden'] = r.ensayo;
     fila[p + 'rt_lectura_ms'] = r.rt_lectura_ms;
     for (const sc of PREGUNTAS) { fila[p + sc.id] = r[sc.id]; fila[p + 'rt_' + sc.id + '_ms'] = r['rt_' + sc.id + '_ms']; }
