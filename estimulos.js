@@ -545,3 +545,13 @@ const ESTIMULOS = [
   "repeticion": "Ou seja, no outro dia o teu par quebrou a promessa e cancelou a viagem sem justificação."
  }
 ];
+
+// Situação de ensaio (prática) ao início da tarefa: ítem 5, um dos excluídos, com a reformulação objetiva.
+// As respostas a este ensaio não são guardadas.
+const ENSAIO = {
+ "item": 5,
+ "condicion": "objetiva",
+ "contexto": "Tu e o teu par tinham planos para o fim de semana há semanas. Tinhas tirado a sexta-feira de folga. Era a vossa primeira escapadinha em meses.",
+ "formulacion": "Recentemente, o meu par cancelou a escapadinha à última hora.",
+ "intervencion": "Ou seja, recentemente o teu par cancelou a escapadinha pouco antes da viagem."
+};

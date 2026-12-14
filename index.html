@@ -111,6 +111,9 @@
 
   .ejemplo { background: var(--fondo-chat); border-radius: 12px; padding: 10px 8px; margin: 8px 0 16px; }
   .ejemplo .burbuja, .ejemplo .nota { font-size: 15px; }
+  .sistema { align-self: center; margin: 2px auto 12px; max-width: 90%; text-align: center; font-size: 13.5px; line-height: 1.35;
+    background: #e1f2fb; color: #36505c; border-radius: 8px; padding: 6px 10px; box-shadow: 0 1px 0 rgba(0,0,0,.06); }
+  .recordatorio .sistema { display: none; }
   .marca-prueba { position: fixed; top: 0; left: 0; right: 0; text-align: center; font-size: 12px; background: #b3261e; color: #fff;
     padding: 2px 0; z-index: 10; }
 </style>
@@ -129,7 +132,7 @@
       <p>A tua participação é individual e voluntária. Podes desistir a qualquer momento fechando a janela do navegador, sem qualquer prejuízo; nesse caso, nenhum dado é guardado. A participação não tem compensação e não tem efeito na avaliação de nenhuma unidade curricular.</p>
       <p>Não te pediremos o nome nem outros dados que te identifiquem: as respostas são anónimas e ficam associadas a um código aleatório. Registamos apenas a idade, o género, a língua materna, o curso e o ano. Os dados são tratados de acordo com o Regulamento Geral sobre a Proteção de Dados (Regulamento (UE) 2016/679) e com a Lei n.º 58/2019, de 8 de agosto, guardados numa pasta do Google Drive protegida por palavra-passe, à qual apenas as investigadoras responsáveis pelo estudo têm acesso, durante cinco anos após o fim do projeto e utilizados exclusivamente para fins de investigação científica, nomeadamente publicações e apresentações científicas. Os dados anónimos poderão ser partilhados num repositório científico de acesso aberto (OSF), sem qualquer informação que permita identificar-te. Como as respostas são anónimas, depois de enviadas não é possível identificá-las para as consultar, retificar ou eliminar.</p>
       <p>Agradecemos, desde já, o teu contributo, que é essencial para o avanço do conhecimento científico.</p>
-      <p>Para qualquer informação adicional ou esclarecimento sobre o estudo e sobre os teus direitos como participante, podes enviar um e-mail à investigadora responsável, Katia Rolán González: katiarolan@uvigo.gal.</p>
+      <p>Para qualquer informação adicional ou esclarecimento sobre o estudo e sobre os teus direitos como participante, podes escrever por WhatsApp à investigadora responsável, Katia Rolán González: <a href="https://wa.me/34722485667">+34 722 485 667</a>.</p>
       <p class="pequeno">Este estudo é desenvolvido pela Doutora Katia Rolán González (Universidade de Vigo), durante uma estância de investigação no Instituto de Educação da Universidade do Minho, sob a supervisão da Professora Doutora Ana Maria Carneiro Costa e Silva (Universidade do Minho, Braga). [Referência do parecer da CEICSH, após a aprovação.]</p>
     </div>
     <div class="pie">
@@ -166,6 +169,7 @@
         <div class="fila med"><div class="burbuja"><span class="quien">Pessoa mediadora</span>À esquerda, a branco, o que te responde a pessoa mediadora.</div></div>
       </div>
       <p><b>Depois vais responder a algumas perguntas, uma em cada ecrã.</b> Toca na resposta que melhor reflete o que pensas ou sentes; ao tocares, passas à pergunta seguinte.</p>
+      <p>A primeira situação é um <b>ensaio</b> para praticares; as respostas a essa situação não são guardadas.</p>
       <p>Não há respostas certas nem erradas. A tarefa não tem pausas e demora cerca de 30 minutos.</p>
     </div>
     <div class="pie"><button class="boton" id="b-empezar">Começar</button></div>
@@ -310,7 +314,13 @@ function prepararEnsayos() {
     const c = cond[(it.item - 1) % 3];
     return { item: it.item, condicion: c, contexto: it.contexto, formulacion: it.formulacion, intervencion: it[c] };
   }));
+  // Situação de ensaio ao início (as suas respostas não são guardadas)
+  if (typeof ENSAIO !== 'undefined') estado.ensayos.unshift({ ...ENSAIO, practica: true });
 }
+// Número de situações reais e número da situação atual (sem contar o ensaio)
+const hayEnsayo = () => estado.ensayos.length > 0 && !!estado.ensayos[0].practica;
+const totalReal = () => estado.ensayos.length - (hayEnsayo() ? 1 : 0);
+const numReal = () => estado.indice + (hayEnsayo() ? 0 : 1);
 
 /* =========================================================================
    PANTALLAS
@@ -356,17 +366,20 @@ $('#b-empezar').onclick = async () => {
 };
 
 function actualizarProgreso() {
-  const n = estado.ensayos.length, i = estado.indice + 1;
-  const txt = `Situação ${i} de ${n}`;
+  const e = estado.ensayos[estado.indice];
+  const txt = e.practica ? 'Ensaio · as respostas não são guardadas' : `Situação ${numReal()} de ${totalReal()}`;
   $('#contador-chat').textContent = txt;
-  const pct = (estado.indice / n * 100) + '%';
+  const pct = (e.practica ? 0 : (numReal() - 1) / totalReal() * 100) + '%';
   $('#barra-chat').style.width = pct; $('#barra-val').style.width = pct;
 }
 
 // Conversación: situación completa (contexto, formulación en primera persona e intervención a la vez)
 function htmlConversacion(e, animar) {
   const a = animar ? ' aparece' : '';
-  return `<div class="nota${a}"><span class="etiqueta">Situação</span>${escaparHTML(e.contexto)}</div>` +
+  let aviso = '';
+  if (e.practica) aviso = `<div class="sistema${a}"><b>Ensaio:</b> esta situação serve para praticares. As respostas não são guardadas.</div>`;
+  else if (hayEnsayo() && estado.indice === 1 && animar) aviso = `<div class="sistema${a}">Terminou o ensaio. Agora começa a tarefa.</div>`;
+  return aviso + `<div class="nota${a}"><span class="etiqueta">Situação</span>${escaparHTML(e.contexto)}</div>` +
     `<div class="fila tu${a}" style="animation-delay:.05s"><div class="burbuja"><span class="quien">Tu</span>${escaparHTML(e.formulacion)}</div></div>` +
     `<div class="fila med${a}" style="animation-delay:.1s"><div class="burbuja"><span class="quien">Pessoa mediadora</span>${escaparHTML(e.intervencion)}</div></div>`;
 }
@@ -389,7 +402,7 @@ function mostrarValoracion(k) {
   const sc = PREGUNTAS[k];
   estado.escala = k;
   if (k === 0) { estado.respuestas = {}; estado.rts = {}; }
-  $('#contador-val').textContent = `Situação ${estado.indice + 1} de ${estado.ensayos.length} · Pergunta ${k + 1} de ${PREGUNTAS.length}`;
+  $('#contador-val').textContent = (e.practica ? 'Ensaio' : `Situação ${numReal()} de ${totalReal()}`) + ` · Pergunta ${k + 1} de ${PREGUNTAS.length}`;
   let html = `<div class="recordatorio">${htmlConversacion(e, false)}</div>`;
   html += `<div class="escala ${sc.bloque}" data-escala="${sc.id}"><div class="pregunta"><b>${sc.titulo}:</b> ${sc.pregunta}</div>`;
   if (sc.tipo === 'sino') {
@@ -422,12 +435,17 @@ function mostrarValoracion(k) {
 
 function guardarEnsayo() {
   const e = estado.ensayos[estado.indice];
+  if (e.practica) {  // o ensaio não se guarda
+    estado.indice++;
+    mostrarChat();
+    return;
+  }
   const fila = {
     participante: estado.participante, lista: estado.lista, lista_origen: estado.lista_origen,
     modo: MODO_PRUEBA ? 'prueba' : 'real', fecha_inicio: estado.inicio,
     edad: estado.socio.edad, genero: estado.socio.genero, lengua_materna: estado.socio.lengua_materna,
     titulacion: estado.socio.titulacion, curso: estado.socio.curso,
-    ensayo: estado.indice + 1, item: e.item, condicion: e.condicion,
+    ensayo: numReal(), item: e.item, condicion: e.condicion,
     rt_lectura_ms: estado.rtLectura,
   };
   for (const sc of PREGUNTAS) { fila[sc.id] = estado.respuestas[sc.id]; fila['rt_' + sc.id + '_ms'] = estado.rts[sc.id]; }
