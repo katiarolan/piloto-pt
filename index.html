@@ -462,6 +462,7 @@ function filaParticipante() {
   const fin = new Date();
   const fila = {
     participante: estado.participante, idioma: 'pt', lista: estado.lista, lista_origen: estado.lista_origen,
+    secuencia: estado.filas.slice().sort((x, y) => x.ensayo - y.ensayo).map(r => r.item).join(', '),
     modo: MODO_PRUEBA ? 'prueba' : 'real', fecha_inicio: estado.inicio, fecha_fin: fin.toISOString(),
     duracion_min: Math.round((fin - new Date(estado.inicio)) / 600) / 100,
     edad: f0.edad, genero: f0.genero, lengua_materna: f0.lengua_materna, titulacion: f0.titulacion, curso: f0.curso,
