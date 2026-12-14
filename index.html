@@ -244,19 +244,15 @@ const MODO_PRUEBA = params.has('prueba') || !location.hostname.endsWith('github.
 // Preguntas del experimento (sobre cómo se siente la persona), antes de las escalas del estudio piloto
 const PREGUNTAS_EXPERIMENTO = [
   { id: 'comprendido', tipo: 'sino', titulo: 'Compreensão', pregunta: 'sentiste-te compreendido/a?' },
-  { id: 'valencia_sentir', titulo: 'Valência emocional', pregunta: 'como te sentes agora?', min: 'Muito pior', max: 'Muito melhor' },
-  { id: 'activacion_sentir', titulo: 'Intensidade emocional', pregunta: 'com que intensidade sentes o que sentes?', min: 'Muito pouca', max: 'Muita' },
 ];
 // Escalas del estudio piloto (sobre la intervención de la persona mediadora)
 const ESCALAS = [
   { id: 'valencia',   titulo: 'Valência',             pregunta: 'que tom tem o comentário da pessoa mediadora em comparação com o teu?', min: 'Muito mais negativo', max: 'Muito mais positivo', centro: '=' },
+  { id: 'intensidad', titulo: 'Intensidade emocional', pregunta: 'quanta intensidade emocional tem a intervenção?', min: 'Nada', max: 'Muita' },
   { id: 'inferencia', titulo: 'Inferência',           pregunta: 'quanto acrescenta a pessoa mediadora ao que disseste?', min: 'Nada', max: 'Muito' },
-  { id: 'reencuadre', titulo: 'Reenquadramento',      pregunta: 'quanto ajuda a que queiras resolver o conflito?', min: 'Nada', max: 'Muito' },
 ];
-// Orden de presentación: comprensión, valencia emocional, intensidad emocional, reencuadre, valencia, inferencia
-const _tu = Object.fromEntries(PREGUNTAS_EXPERIMENTO.map(q => [q.id, { ...q, bloque: 'tu' }]));
-const _med = Object.fromEntries(ESCALAS.map(q => [q.id, { ...q, bloque: 'med' }]));
-const PREGUNTAS = [_tu.comprendido, _tu.valencia_sentir, _tu.activacion_sentir, _med.reencuadre, _med.valencia, _med.inferencia];
+// Orden de presentación: comprensión, valencia, intensidad emocional, inferencia
+const PREGUNTAS = PREGUNTAS_EXPERIMENTO.map(q => ({ ...q, bloque: 'tu' })).concat(ESCALAS.map(q => ({ ...q, bloque: 'med' })));
 
 // Cuadrado latino del Anexo II: condición de cada ítem en cada lista según (ítem − 1) mod 3
 const CUADRADO = {
